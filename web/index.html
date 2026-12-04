@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="interview-token" content="{{TOKEN}}">
+  <title>老照片访谈助手</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="page-header">
+    <div>
+      <h1>老照片访谈助手</h1>
+      <p>陪家里的老人慢慢聊，把愿意留下的话整理成回忆录素材。</p>
+    </div>
+  </header>
+  <main>
+    <section class="session-bar" aria-label="选择访谈">
+      <label>当前访谈<select id="interviews"></select></label>
+      <form id="new-interview">
+        <label>新访谈名称<input name="title" required maxlength="80" placeholder="例如：奶奶上学时的故事"></label>
+        <button type="submit">新建访谈</button>
+      </form>
+    </section>
+    <p id="feedback" role="status" aria-live="polite"></p>
+    <div id="workspace" hidden>
+      <div class="columns">
+        <section aria-labelledby="photo-title" class="panel">
+          <h2 id="photo-title">照片和旧物</h2>
+          <form id="new-photo">
+            <label>照片或旧物的可见细节<input name="anchor" required maxlength="120" placeholder="例如：教室前排的格子衬衫"></label>
+            <label>照片文件，可留空<input name="file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+            <button type="submit">添加线索</button>
+          </form>
+          <label>当前线索<select id="photos"></select></label>
+          <div id="photo-preview"></div>
+        </section>
+        <section aria-labelledby="card-title" class="panel card-panel">
+          <div class="section-heading">
+            <h2 id="card-title">下一轮采访卡</h2>
+            <span id="state-label"></span>
+          </div>
+          <div id="card"></div>
+          <div id="gate-actions" class="actions">
+            <button id="pause-now" class="secondary" type="button">立即暂停</button>
+            <button id="end-now" class="quiet" type="button">结束访谈</button>
+          </div>
+          <form id="resume" hidden>
+            <label class="check"><input name="confirmed" type="checkbox" required>老人愿意继续，也同意我接下来想聊的话题。</label>
+            <p class="hint">若老人刚才拒绝了某个话题，等老人主动提回并明确同意后再聊。</p>
+            <button type="submit">恢复采访</button>
+          </form>
+          <details id="ai-panel" hidden>
+            <summary>用 ChatGPT Skill 进一步设计问题</summary>
+            <p class="hint">提示词只包含选中的文字。照片文件不会自动发送。</p>
+            <label class="check"><input id="share-anchor" type="checkbox">老人同意将当前线索分享给外部 AI。</label>
+            <label>附带一条获准分享给 AI 的口述<select id="ai-turns"></select></label>
+            <button type="button" id="copy-prompt" class="secondary">生成提示词</button>
+            <label id="prompt-label" hidden>复制到 ChatGPT<textarea id="prompt" readonly rows="6"></textarea></label>
+          </details>
+        </section>
+      </div>
+
+      <div class="columns record-row">
+        <section aria-labelledby="record-title" class="panel">
+          <h2 id="record-title">记录这一轮</h2>
+          <form id="new-turn">
+            <label>老人此刻的意愿和反应
+              <select name="signal">
+                <option value="normal">愿意继续聊</option>
+                <option value="slow">拿不准，先放缓</option>
+                <option value="pause">想停、想跳过，或明显不适</option>
+                <option value="end">想结束这场访谈</option>
+                <option value="light">暂停后的一轮轻松交流</option>
+              </select>
+            </label>
+            <label>使用范围
+              <select name="use_state" id="use-state">
+                <option value="skip">仅记录状态，不保存原话</option>
+                <option value="draft">本地待确认</option>
+                <option value="private">仅本地保留，排除入书及 AI</option>
+                <option value="approved">老人确认允许入书</option>
+              </select>
+            </label>
+            <div id="turn-fields" hidden>
+              <label>老人原话<textarea name="words" maxlength="8000" rows="4"></textarea></label>
+              <label>事件时间，保留老人的说法<input name="year" maxlength="48" placeholder="例如：约 2003 年，待确认"></label>
+              <label class="check"><input name="share_ai" type="checkbox">老人同意将这条原话发给外部 AI。</label>
+            </div>
+            <button type="submit">保存这一轮</button>
+          </form>
+        </section>
+        <section aria-labelledby="materials-title" class="panel">
+          <div class="section-heading">
+            <h2 id="materials-title">已记录的口述</h2>
+            <a id="download">导出入书素材</a>
+          </div>
+          <div id="turns"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
